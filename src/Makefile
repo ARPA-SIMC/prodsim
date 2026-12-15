@@ -25,6 +25,8 @@ cosmo_to_premoloch.o: cosmo_to_premoloch_mo.o
 cosmo_to_premoloch: cosmo_to_premoloch_mo.o
 prodsim_compute_poh.o: simc_radar_mo.o
 prodsim_compute_poh: simc_radar_mo.o
+supermacroa: supermacroa_mo.o
+supermacroa.o: supermacroa_mo.o
 
 # General rule for building prog from prog.o; $^ (GNU extension) is
 # used in order to list additional object files on which the
@@ -37,6 +39,9 @@ prodsim_compute_poh: prodsim_compute_poh.o
 
 cosmo_to_premoloch: cosmo_to_premoloch.o
 	$(FC) $(FCFLAGS) -o $@ $^ -leccodes -leccodes_f90
+
+supermacroa: supermacroa.o
+	$(FC) $(FCFLAGS) -o $@ $^ $(LDFLAGS)
 
 # General rules for building prog.o from prog.f90 or prog.F90; $< is
 # used in order to list only the first prerequisite (the source file)
