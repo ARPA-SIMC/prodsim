@@ -15,7 +15,8 @@ INTEGER :: category
 
 TYPE(volgrid6d),POINTER :: volgridp(:)
 TYPE(volgrid6d),POINTER :: volgrid
-TYPE(vol7d) :: v7d_allp, v7d_avg, v7d_max, v7d_med
+TYPE(vol7d) :: v7d_allp, v7d_1h, v7d_6h, v7d_12h, v7d_24h, &
+ v7d_avg, v7d_max, v7d_med
 TYPE(transform_def) :: trans
 !TYPE(grid_transform) :: trans
 CHARACTER(len=512) :: fileprec, fileo
@@ -134,10 +135,20 @@ CALL transform(trans, volgrid6d_in=volgrid, vol7d_out=v7d_allp, &
 CALL delete(trans)
 
 
-CALL vol7d_compute_stat_proc(v7d_allp, v7d_1h, 1, 1,  timedelta_new(isodate=comp_step), full_steps=.FALSE., frac_valid=1.
+CALL vol7d_compute_stat_proc(v7d_allp, v7d_1h, 1, 1,  timedelta_new(hour=1), &
+ full_steps=.FALSE., frac_valid=1.)
+
+CALL vol7d_compute_stat_proc(v7d_allp, v7d_6h, 1, 1,  timedelta_new(hour=6), &
+ full_steps=.FALSE., frac_valid=1.)
+
+CALL vol7d_compute_stat_proc(v7d_allp, v7d_12h, 1, 1,  timedelta_new(hour=12), &
+ full_steps=.FALSE., frac_valid=1.)
+
+CALL vol7d_compute_stat_proc(v7d_allp, v7d_24h, 1, 1,  timedelta_new(hour=24), &
+ full_steps=.FALSE., frac_valid=1.)
 
 ! calcolo le percentuali di superamento soglia
-CALL supermacroa_perc_soglie(v7d_allp, sogp1h, probp)
+CALL supermacroa_perc_soglie(v7d_1h, sogp1h, probp)
 
 
 CALL init(trans, trans_type='maskinter', sub_type='average', &
@@ -199,7 +210,7 @@ DO j = 1, nist
 !    npz(i) = COUNT(dentro)
     np = COUNT(dentro)
     IF (np /= 0) THEN
-!      prcu(i,j) = SUM(volprec%voldatir(:,jt,1,jtr,iprec,1), MASK=dentro)/npz(i)
+!      pravg(i,j) = SUM(volprec%voldatir(:,jt,1,jtr,iprec,1), MASK=dentro)/npz(i)
 !      prmax(i,j) = MAXVAL(volprec%voldatir(:,jt,1,jtr,iprec,1), MASK=dentro)
 !      prvar(i,j) = SQRT(SUM((volprec%voldatir(:,jt,1,jtr,iprec,1)-prcu(i,j))**2, &
 !       MASK=dentro)/npz(i))
@@ -209,11 +220,11 @@ DO j = 1, nist
         probp(k,i,j) = REAL(COUNT(v7dp%voldatir(:,jt,1,jtr,iprec,1) > sogp(k) .AND. dentro))*100./np
       ENDDO
     ELSE
-!      prcu(i,j) = 999.9
-!      prmax(i,j) = 999.9
-!      prvar(i,j) = 0.0
-!      prmed(i,j) = 999.9
-      probp(:,i,j) = 100.
+!      pravg(i,j) = rmiss
+!      prmax(i,j) = rmiss
+!      prvar(i,j) = rmiss
+!      prmed(i,j) = rmiss
+      probp(:,i,j) = rmiss
     ENDIF
   ENDDO
 ENDDO
